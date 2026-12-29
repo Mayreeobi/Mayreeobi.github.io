@@ -5,9 +5,9 @@
   <meta charset="utf-8">
   <meta content="width=device-width, initial-scale=1.0" name="viewport">
 
-  <title>SQL Database Design - Airline Booking System - Chinyere Obi Portfolio</title>
-  <meta name="description" content="Normalized database schema for airline booking system with optimized queries and data integrity constraints">
-  <meta name="keywords" content="SQL Database Design, Database Normalization, Airline System, Chinyere Obi">
+  <title>NYC Yellow Taxi Operations Intelligence - Chinyere Obi Portfolio</title>
+   <meta name="description" content="Exploratory data analysis of NYC Yellow Taxi trips using Python, SQL and Tableau to uncover demand patterns, revenue drivers and operational insights.">
+  <meta name="keywords" content="NYC Yellow Taxi, Transportation Analytics, Exploratory Data Analysis, Python, SQL, Chinyere Obi">
   
   <!-- Favicons -->
   <link href="assets/img/bulb.png" rel="icon">
@@ -184,56 +184,99 @@
         <div class="row">
 
           <div class="col-lg-8">
-            <h2 class="portfolio-title">SQL Database Design - Airline Booking System</h2>
+            <h2 class="portfolio-title">NYC Yellow Taxi Operations Intelligence</h2>
 
             <!-- Project Image -->
             <img src="assets/img/portfolio/portfolio-4.png" 
-                 alt="Database schema diagram showing normalized airline booking system structure" 
+                 alt="NYC Yellow Taxi Operations Intelligence" 
                  class="project-image">
 
             <!-- Project Details -->
             <div class="project-details">
               
               <h4>The Challenge</h4>
+              <p> New York City's Yellow Taxi industry generates millions of trips, producing extensive operational and financial data.
+                  However, raw trip records provide limited visibility into demand patterns, revenue performance, passenger behaviour, and operational efficiency.              
+              </p>
+
               <p>
-                Airlines needed a robust database to replace flat Excel files that caused data redundancy, inconsistent records, and manual reconciliation nightmares.
+                The challenge was to transform May 2026 taxi trip records into meaningful business insights that could help stakeholders understand
+                when and where demand is highest, which locations contribute most to revenue, and how operational performance varies across the city.
               </p>
 
               <h4>What I Built</h4>
               <p>
-                Designed a normalized (3NF) relational database with 6 core tables, 3 stored procedures, 2 triggers, and optimized indexes handling the complete booking workflow.
-              </p>
+                Developed an end-to-end exploratory data analysis and business intelligence solution using Python, and SQL.
+                The workflow combines data cleaning, quality validation, feature engineering, statistical exploration, and business-focused
+                SQL analysis to investigate key transportation performance indicators.              </p>
 
               <div class="highlight-box">
-                <p><strong style="color: #18d26e;">System Capabilities:</strong></p>
-                <p>• 6 normalized tables with enforced referential integrity via foreign keys</p>
-                <p>• 3 stored procedures automating payment updates and passenger management</p>
-                <p>• 2 triggers enforcing business rules (date validation, email format)</p>
-                <p>• 4 optimized indexes improving query performance on frequent lookups</p>
+                <p><strong style="color: #18d26e;">Key Analytical Areas:</strong></p>
+                <p>• Demand analysis across pickup hours, weekdays, and weekends</p>
+                <p>• Revenue performance by borough, pickup zone, and payment method</p>
+                <p>• Passenger behaviour and recorded tipping patterns</p>
+                <p>• Airport versus non-airport trip performance</p>
               </div>
 
               <h4>Technical Approach</h4>
 
-              <div class="code-block">
-<strong style="color: #18d26e;">Payments table with Constraints:</strong><br><br>
-CREATE TABLE payments (<br>
-&nbsp;&nbsp;&nbsp;&nbsp;payment_id VARCHAR(50) PRIMARY KEY,<br>
-&nbsp;&nbsp;&nbsp;&nbsp;booking_id INT UNSIGNED NOT NULL,<br>
-&nbsp;&nbsp;&nbsp;&nbsp;payment_date DATETIME NOT NULL,<br>
-&nbsp;&nbsp;&nbsp;&nbsp;amount DECIMAL(10,2) NOT NULL,<br>
-&nbsp;&nbsp;&nbsp;&nbsp;payment_status ENUM ('Success','Failed') NOT NULL,<br>
-&nbsp;&nbsp;&nbsp;&nbsp;payment_method ENUM ('Card','Transfer','Wallet') DEFAULT 'Card',<br>
-&nbsp;&nbsp;&nbsp;&nbsp;CONSTRAINT fk_payment_booking<br>
-  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;FOREIGN KEY (booking_id)<br>
-  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;REFERENCES bookings(booking_id)<br>
-  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ON DELETE CASCADE<br>
-);<br><br>
-<strong style="color: #18d26e;">Indexes created:</strong><br>
-CREATE INDEX idx_booking_passenger ON bookings(passenger_id);<br>
-CREATE INDEX idx_flight_route ON flights(departure_city, arrival_city);<br>
-CREATE INDEX idx_flight_departure ON flights(departure_datetime);<br>
-CREATE INDEX idx_payment_status ON payments(payment_status);<br>
+               <!--<p>
+                <strong>1. Data Cleaning and Quality Assurance — Python</strong>
+              </p>
 
+              <p>
+                Inspected the raw dataset for missing values, duplicate records, invalid timestamps, negative fare amounts,
+                and unusual trip distances.
+                Applied documented validation and filtering rules to prepare a reliable analytical dataset.
+              </p>
+
+              <p>
+                <strong>2. Feature Engineering — Python</strong>
+              </p>
+
+              <p>
+                Created additional variables including trip duration, average speed, pickup hour, weekday, weekend indicators, 
+                rush-hour classification, tip percentage, revenue per mile, and trip-distance categories.
+                Integrated TLC taxi zone reference data to enrich pickup and dropoff locations with borough and zone information.
+              </p>
+
+              <p>
+                <strong>3. Exploratory Data Analysis — Python</strong>
+              </p>
+
+              <p>
+                Investigated temporal demand, revenue distribution, passenger behaviour, geographic activity,
+                airport trips, and operational efficiency using statistical summaries and visualisations.
+              </p>
+
+              <p>
+                <strong>4. Business Analysis — SQL</strong>
+              </p>
+
+              <p>
+                Used SQL aggregations, joins, CTEs, and window functions to calculate performance KPIs,
+                compare routes, analyse daily revenue trends, and identify operational patterns.
+              </p>-->
+
+               <!-- SQL Example -->
+              <div class="code-block">
+<strong style="color: #18d26e;">SQL - Daily Revenue and Cumulative Revenue:</strong><br><br>
+WITH daily_revenue AS (<br>
+&nbsp;&nbsp;SELECT<br>
+&nbsp;&nbsp;&nbsp;&nbsp;DATE(tpep_pickup_datetime) AS trip_date,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;SUM(total_amount) AS daily_revenue<br>
+&nbsp;&nbsp;FROM taxi_trips<br>
+&nbsp;&nbsp;GROUP BY DATE(tpep_pickup_datetime)<br>
+)<br><br>
+
+SELECT<br>
+&nbsp;&nbsp;trip_date,<br>
+&nbsp;&nbsp;daily_revenue,<br>
+&nbsp;&nbsp;SUM(daily_revenue) OVER (<br>
+&nbsp;&nbsp;&nbsp;&nbsp;ORDER BY trip_date<br>
+&nbsp;&nbsp;) AS cumulative_revenue<br>
+FROM daily_revenue<br>
+ORDER BY trip_date;<br>
               </div>
 
             </div>
@@ -244,26 +287,56 @@ CREATE INDEX idx_payment_status ON payments(payment_status);<br>
             <ul>
               <li>
                 <strong>Overview</strong>
-                Normalized airline booking database with 5 core tables, 3 stored procedures, 2 triggers, and optimized indexes. Handles complete booking lifecycle from reservation through payment to ticket issuance with enforced data integrity.
+                Exploratory analysis of May 2026 NYC Yellow Taxi trips, transforming raw transportation records into actionable
+                insights on demand patterns, revenue performance, passenger behaviour, geographic activity, and operational efficiency.
+              </li>
+
+              <li>
+               <strong>Dataset</strong>
+                NYC Taxi and Limousine Commission (TLC) Yellow Taxi Trip Records, May 2026.
               </li>
 
               <li>
                 <strong>Technologies Used</strong>
-                SQL (MySQL), Database Normalization (3NF), Stored Procedures, Triggers, Indexing, ER Modeling
+                Python, SQL, Pandas, NumPy, Matplotlib.
               </li>
 
               <li>
                 <strong>Skills Demonstrated</strong>
-                Database schema design, SQL DDL and DML, normalization theory (1NF/2NF/3NF), stored procedure development, trigger implementation, index optimization, constraint design, referential integrity, ER modeling
+                Exploratory Data Analysis, Data Quality Assurance, Data Cleaning, Feature Engineering, Statistical Analysis,
+                SQL Query Development, CTEs, Window Functions, Business Intelligence.               
               </li>
 
               <li>
                 <strong>Business Impact</strong>
-                Eliminated data redundancy from flat file system, zero orphaned records through foreign key enforcement, automated common operations via stored procedures reducing manual SQL by 60%, enforced business rules at database level preventing invalid data entry
+                <p>
+                Established an analytical framework for identifying demand trends, revenue opportunities,
+                geographic performance, and operational efficiency patterns across NYC Yellow Taxi operations.   
+                </p>
+
+                <p>
+                The resulting insights can support better driver allocation, demand planning, geographic service
+                planning, revenue monitoring, and evidence-based operational decisions.
+                </p>    
               </li>
+            
+              <li>
+                <strong>Project Period</strong>
+                May 2026
+              </li>
+
             </ul>
 
-            <a href="https://github.com/Mayreeobi/Airline-Booking-System-Database" 
+            <!--<a href="https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page"
+               target="_blank"
+               rel="noopener noreferrer"
+               class="project-link">
+
+              <i class="bi bi-database"></i>
+              View Original Dataset
+            </a>-->
+
+            <a href="https://github.com/Mayreeobi/NYC-Yellow-Taxi-Operations-Intelligence" 
                target="_blank" 
                class="project-link">
               <i class="bi bi-github"></i> View Full Project on GitHub
